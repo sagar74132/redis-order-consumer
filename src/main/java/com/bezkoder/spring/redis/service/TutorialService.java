@@ -72,6 +72,20 @@ public class TutorialService {
     return tutorialRepository.findByPublished(isPublished);
   }
 
+  @CacheEvict(value = "tutorial", key = "#id")
+  public Optional<Tutorial> updateStock(long id, Integer quantity) {
+    Tutorial tutorialData = tutorialRepository.findById(id).orElseThrow(
+            () -> {
+              throw new RuntimeException("Tutorial not found with id " + id);
+            }
+    );
+
+    tutorialData.setStock(tutorialData.getStock() - quantity);
+    tutorialRepository.save(tutorialData);
+
+    return tutorialRepository.findById(id);
+  }
+
   private void doLongRunningTask() {
     try {
       Thread.sleep(3000);
