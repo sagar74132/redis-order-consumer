@@ -1,12 +1,15 @@
 package com.bezkoder.spring.redis.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bezkoder.spring.redis.model.Tutorial;
@@ -18,6 +21,9 @@ public class TutorialService {
 
   @Autowired
   TutorialRepository tutorialRepository;
+
+  @Autowired
+  private RedisTemplate<String, Object> redisTemplate;
 
   @Cacheable("tutorials")
   public List<Tutorial> findAll() {
@@ -72,5 +78,21 @@ public class TutorialService {
     } catch (InterruptedException e) {
       e.printStackTrace();
     }
+  }
+
+  public Map<String, Object> getAllRedisKeys() {
+    Map<String, Object> redisData = new HashMap<>();
+    try {
+      java.util.Set<String> keys = redisTemplate.keys("*");
+      if (keys != null) {
+        for (String key : keys) {
+          Object value = redisTemplate.opsForValue().get(key);
+          redisData.put(key, value);
+        }
+      }
+    } catch (Exception e) {
+      redisData.put("error", "Failed to retrieve Redis data: " + e.getMessage());
+    }
+    return redisData;
   }
 }
